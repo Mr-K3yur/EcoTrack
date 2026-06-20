@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="EcoTrack — Track, understand, and reduce your carbon footprint with personalized insights, goal setting, and gamified achievements.">
+    <meta name="keywords" content="carbon footprint, sustainability, eco tracker, climate action, CO2 emissions">
+    <meta name="author" content="EcoTrack">
+    <meta name="theme-color" content="#0F172A">
+    <title>EcoTrack — Personal Carbon Footprint Tracker</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles/main.css">
+
+    <!-- Favicon (inline SVG) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+</head>
+<body>
+    <!-- ─── Skip Navigation ────────────────────────────────────── -->
+    <a href="#main-content" class="skip-nav">Skip to main content</a>
+
+    <!-- ─── Toast Notifications Container ─────────────────────── -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- ─── Mobile Menu Button ────────────────────────────────── -->
+    <button id="mobile-toggle" class="mobile-toggle" aria-label="Toggle navigation menu">☰</button>
+    
+    <!-- ─── Sidebar Overlay (mobile) ──────────────────────────── -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- ─── App Layout ────────────────────────────────────────── -->
+    <div class="app-layout">
+        
+        <!-- ─── Sidebar ──────────────────────────────────────── -->
+        <aside id="sidebar" class="sidebar" role="navigation" aria-label="Main navigation">
+            <!-- Brand -->
+            <div class="sidebar-brand">
+                <h1><span class="brand-icon">🌱</span> EcoTrack</h1>
+                <p>Carbon Footprint Tracker</p>
+            </div>
+
+            <!-- Level Progress -->
+            <div id="sidebar-level" class="sidebar-level">
+                <div class="level-info">
+                    <span id="sidebar-level-icon">🌱</span>
+                    <span id="sidebar-level-name">Seedling</span>
+                    <span style="margin-left:auto; font-size:0.75rem; color:var(--color-text-dimmed);" id="sidebar-level-num">Lv. 1</span>
+                </div>
+                <div class="level-bar">
+                    <div id="sidebar-level-bar" class="level-bar-fill" style="width: 0%"></div>
+                </div>
+                <div id="sidebar-level-text" class="level-text">0 / 100 points</div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Overview</div>
+                <button class="nav-item active" data-section="dashboard" id="nav-dashboard">
+                    <span class="nav-icon">📊</span> Dashboard
+                </button>
+                <button class="nav-item" data-section="log" id="nav-log">
+                    <span class="nav-icon">➕</span> Log Activity
+                </button>
+                
+                <div class="nav-section-title">Analysis</div>
+                <button class="nav-item" data-section="insights" id="nav-insights">
+                    <span class="nav-icon">💡</span> Insights
+                </button>
+                <button class="nav-item" data-section="goals" id="nav-goals">
+                    <span class="nav-icon">🎯</span> Goals
+                </button>
+                <button class="nav-item" data-section="achievements" id="nav-achievements">
+                    <span class="nav-icon">🏆</span> Achievements
+                </button>
+                
+                <div class="nav-section-title">System</div>
+                <button class="nav-item" data-section="history" id="nav-history">
+                    <span class="nav-icon">📋</span> History
+                </button>
+                <button class="nav-item" data-section="settings" id="nav-settings">
+                    <span class="nav-icon">⚙️</span> Settings
+                </button>
+            </nav>
+
+            <!-- Footer -->
+            <div class="sidebar-footer">
+                <div class="streak-display">
+                    🔥 <span id="sidebar-streak" class="streak-count">0</span> day streak
+                </div>
+            </div>
+        </aside>
+
+        <!-- ─── Main Content ─────────────────────────────────── -->
+        <main id="main-content" class="main-content" role="main">
+
+            <!-- ═══ Dashboard Page ═══════════════════════════════ -->
+            <section id="section-dashboard" class="page-section active">
+                <div class="page-header">
+                    <h2>Dashboard</h2>
+                    <p>Your carbon footprint at a glance</p>
+                </div>
+
+                <!-- Fact Banner -->
+                <div id="fact-banner" class="fact-banner">
+                    <span class="fact-icon" id="fact-icon">🌍</span>
+                    <div class="fact-content">
+                        <div class="fact-label">Did You Know?</div>
+                        <div class="fact-text" id="fact-text">Loading fact...</div>
+                    </div>
+                </div>
+
+                <!-- Stat Cards -->
+                <div class="dashboard-grid">
+                    <div class="card stat-card today">
+                        <div class="stat-label">Today</div>
+                        <div class="stat-value primary" id="stat-today">0<span class="stat-unit">kg CO₂</span></div>
+                        <div class="stat-compare" id="stat-today-compare"></div>
+                    </div>
+                    <div class="card stat-card week">
+                        <div class="stat-label">This Week</div>
+                        <div class="stat-value accent" id="stat-week">0<span class="stat-unit">kg CO₂</span></div>
+                        <div class="stat-compare" id="stat-week-compare"></div>
+                    </div>
+                    <div class="card stat-card month">
+                        <div class="stat-label">This Month</div>
+                        <div class="stat-value warning" id="stat-month">0<span class="stat-unit">kg CO₂</span></div>
+                        <div class="stat-compare" id="stat-month-compare"></div>
+                    </div>
+                    <div class="card stat-card yearly">
+                        <div class="stat-label">Yearly Estimate</div>
+                        <div class="stat-value danger" id="stat-yearly">0<span class="stat-unit">t CO₂</span></div>
+                        <div class="stat-compare" id="stat-yearly-compare"></div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-row">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">📈 Emissions Trend (30 Days)</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-trend" role="img" aria-label="Line chart showing your carbon emissions trend over the last 30 days"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">🍩 Category Breakdown</span>
+                        </div>
+                        <div class="chart-container" style="flex-direction:column;">
+                            <canvas id="chart-donut" role="img" aria-label="Donut chart showing your carbon emissions broken down by category"></canvas>
+                            <div id="chart-legend" class="chart-legend"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparison -->
+                <div class="card" style="margin-bottom: var(--space-6);">
+                    <div class="card-header">
+                        <span class="card-title">🌍 How You Compare</span>
+                        <span class="card-subtitle">Your yearly estimate vs. national averages</span>
+                    </div>
+                    <div id="comparison-list" class="comparison-list"></div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🕐 Recent Activity</span>
+                        <button class="btn btn-ghost btn-sm" data-section="history" onclick="App.navigate('history')">View all →</button>
+                    </div>
+                    <div id="dashboard-recent" class="history-list"></div>
+                </div>
+            </section>
+
+            <!-- ═══ Log Activity Page ════════════════════════════ -->
+            <section id="section-log" class="page-section">
+                <div class="page-header">
+                    <h2>Log Activity</h2>
+                    <p>Record your daily activities to track your carbon footprint</p>
+                </div>
+
+                <!-- Category Tabs -->
+                <div id="category-tabs" class="category-tabs" role="tablist"></div>
+
+                <!-- Activity Grid -->
+                <div id="activity-grid" class="activity-grid"></div>
+            </section>
+
+            <!-- ═══ Insights Page ════════════════════════════════ -->
+            <section id="section-insights" class="page-section">
+                <div class="page-header">
+                    <h2>Insights</h2>
+                    <p>Personalized recommendations based on your activity patterns</p>
+                </div>
+
+                <!-- Weekly Summary -->
+                <div id="weekly-summary" class="weekly-summary"></div>
+
+                <!-- AI EcoCoach Section -->
+                <div id="ai-coach-section" class="card ai-coach-card" style="margin-bottom: var(--space-6);">
+                    <div class="card-header">
+                        <span class="card-title">🤖 AI EcoCoach</span>
+                        <span class="card-subtitle">Personalized advice powered by Gemini</span>
+                    </div>
+                    <div class="ai-chat-container">
+                        <div id="ai-chat-messages" class="ai-chat-messages" aria-live="polite">
+                            <div class="ai-chat-message ai">
+                                <div class="chat-bubble ai-bubble">Hi! I'm your EcoTrack AI Coach. I can analyze your footprint and give you personalized tips to improve. What would you like to know?</div>
+                            </div>
+                        </div>
+                        <div class="ai-chat-actions">
+                            <button id="ai-get-advice" class="btn btn-primary" style="margin-bottom: var(--space-3); width: 100%;">✨ Get AI Advice</button>
+                            <form id="ai-chat-form" class="ai-chat-form">
+                                <input type="text" id="ai-chat-input" class="form-input" placeholder="Ask a question about your carbon footprint..." aria-label="Ask the AI Coach">
+                                <button type="submit" class="btn btn-secondary" aria-label="Send message">Send</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- What-If Scenarios -->
+                <div class="card" style="margin-bottom: var(--space-6);">
+                    <div class="card-header">
+                        <span class="card-title">🔮 What If Scenarios</span>
+                        <span class="card-subtitle">See the impact of small changes</span>
+                    </div>
+                    <div id="whatif-list" class="insights-grid"></div>
+                </div>
+
+                <!-- Insights Grid -->
+                <div id="insights-grid" class="insights-grid"></div>
+            </section>
+
+            <!-- ═══ Goals Page ═══════════════════════════════════ -->
+            <section id="section-goals" class="page-section">
+                <div class="page-header">
+                    <h2>Goals</h2>
+                    <p>Set reduction targets and track your progress</p>
+                </div>
+
+                <div id="goals-grid" class="goals-grid"></div>
+            </section>
+
+            <!-- ═══ Achievements Page ════════════════════════════ -->
+            <section id="section-achievements" class="page-section">
+                <div class="page-header">
+                    <h2>Achievements</h2>
+                    <p>Earn badges and level up your eco-journey</p>
+                </div>
+
+                <!-- Level & Stats Header -->
+                <div id="achievements-header" class="achievements-header"></div>
+
+                <!-- Badge Grid -->
+                <div id="badge-list"></div>
+            </section>
+
+            <!-- ═══ History Page ═════════════════════════════════ -->
+            <section id="section-history" class="page-section">
+                <div class="page-header">
+                    <h2>Activity History</h2>
+                    <p>Review and manage all your logged activities</p>
+                </div>
+
+                <!-- Filters -->
+                <div style="display:flex; gap:var(--space-3); margin-bottom:var(--space-6); flex-wrap:wrap;">
+                    <select id="history-filter-category" class="form-select" style="width:auto;" aria-label="Filter by category">
+                        <option value="all">All Categories</option>
+                    </select>
+                    <input type="date" id="history-filter-start" class="form-input" style="width:auto;" aria-label="Start date">
+                    <input type="date" id="history-filter-end" class="form-input" style="width:auto;" aria-label="End date">
+                    <button class="btn btn-secondary btn-sm" id="history-filter-apply">Apply Filters</button>
+                    <button class="btn btn-ghost btn-sm" id="history-filter-clear">Clear</button>
+                </div>
+
+                <div id="history-stats" style="margin-bottom:var(--space-4); font-size:var(--font-size-sm); color:var(--color-text-muted);"></div>
+
+                <div id="history-list" class="history-list"></div>
+            </section>
+
+            <!-- ═══ Settings Page ════════════════════════════════ -->
+            <section id="section-settings" class="page-section">
+                <div class="page-header">
+                    <h2>Settings</h2>
+                    <p>Customize your EcoTrack experience</p>
+                </div>
+
+                <div class="settings-grid">
+                    <!-- Profile -->
+                    <div class="card setting-item">
+                        <div class="setting-info">
+                            <h4>👤 Your Name</h4>
+                            <p>Personalize your experience</p>
+                        </div>
+                        <input type="text" id="setting-name" class="form-input" style="width:200px;" placeholder="Enter your name" aria-label="Your name">
+                    </div>
+
+                    <div class="card setting-item">
+                        <div class="setting-info">
+                            <h4>🌍 Country/Region</h4>
+                            <p>For comparison benchmarks</p>
+                        </div>
+                        <select id="setting-country" class="form-select" style="width:200px;" aria-label="Country or region">
+                            <option value="global">Global</option>
+                            <option value="us">United States</option>
+                            <option value="eu">European Union</option>
+                            <option value="uk">United Kingdom</option>
+                            <option value="india">India</option>
+                            <option value="china">China</option>
+                        </select>
+                    </div>
+
+                    <!-- Data Management -->
+                    <div class="card setting-item">
+                        <div class="setting-info">
+                            <h4>📤 Export Data</h4>
+                            <p>Download all your data as JSON</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" id="btn-export">Export</button>
+                    </div>
+
+                    <div class="card setting-item">
+                        <div class="setting-info">
+                            <h4>📥 Import Data</h4>
+                            <p>Restore from a previous export</p>
+                        </div>
+                        <div>
+                            <input type="file" id="import-file" accept=".json" style="display:none;">
+                            <button class="btn btn-secondary btn-sm" id="btn-import">Import</button>
+                        </div>
+                    </div>
+
+                    <div class="card setting-item">
+                        <div class="setting-info">
+                            <h4>🗑️ Clear All Data</h4>
+                            <p>Permanently delete all tracked data</p>
+                        </div>
+                        <button class="btn btn-danger btn-sm" id="btn-clear-data">Clear Data</button>
+                    </div>
+
+                    <div class="card setting-item">
+                        <div class="setting-info">
+                            <h4>📊 Load Sample Data</h4>
+                            <p>Add demo entries to explore features</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" id="btn-sample-data">Load Samples</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ─── Log Activity Modal ────────────────────────────────── -->
+    <div id="log-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-activity-title">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-activity-title">
+                    <span id="modal-activity-icon"></span>
+                    <span id="modal-activity-name">Log Activity</span>
+                </h3>
+                <button class="modal-close" id="modal-close" aria-label="Close modal">&times;</button>
+            </div>
+            <form id="log-form">
+                <input type="hidden" id="log-activity-id">
+                <div class="form-group">
+                    <label class="form-label" for="log-quantity">Quantity</label>
+                    <input type="number" id="log-quantity" class="form-input" min="0" step="any" placeholder="Enter amount" required>
+                    <span class="form-hint" id="log-unit-hint"></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="log-date">Date</label>
+                    <input type="date" id="log-date" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="log-note">Note (optional)</label>
+                    <input type="text" id="log-note" class="form-input" placeholder="e.g., Commute to office" maxlength="100">
+                </div>
+                <div class="form-co2-preview">
+                    <span class="form-co2-label">Estimated CO₂</span>
+                    <span class="form-co2-value" id="log-co2-preview">0 kg</span>
+                </div>
+                <div style="margin-top:var(--space-6); display:flex; gap:var(--space-3);">
+                    <button type="submit" class="btn btn-primary btn-block">Log Activity</button>
+                    <button type="button" class="btn btn-secondary" id="modal-cancel">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ─── Add Goal Modal ────────────────────────────────────── -->
+    <div id="goal-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="goal-modal-title">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="goal-modal-title">🎯 Set a New Goal</h3>
+                <button class="modal-close" id="goal-modal-close" aria-label="Close modal">&times;</button>
+            </div>
+            <form id="goal-form">
+                <div class="form-group">
+                    <label class="form-label" for="goal-title">Goal Title</label>
+                    <input type="text" id="goal-title" class="form-input" placeholder="e.g., Reduce transport emissions" required maxlength="60">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="goal-target">Target (max kg CO₂)</label>
+                    <input type="number" id="goal-target" class="form-input" min="1" step="1" placeholder="e.g., 50" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="goal-period">Period</label>
+                    <select id="goal-period" class="form-select">
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly" selected>Monthly</option>
+                        <option value="yearly">Yearly</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="goal-category">Category</label>
+                    <select id="goal-category" class="form-select">
+                        <option value="all">All Categories</option>
+                        <option value="transport">🚗 Transport</option>
+                        <option value="food">🍽️ Food</option>
+                        <option value="energy">⚡ Energy</option>
+                        <option value="shopping">🛍️ Shopping</option>
+                        <option value="waste">♻️ Waste</option>
+                    </select>
+                </div>
+                <div style="margin-top:var(--space-6);">
+                    <button type="submit" class="btn btn-primary btn-block">Create Goal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ─── Confirmation Modal ────────────────────────────────── -->
+    <div id="confirm-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h3 class="modal-title" id="confirm-title">Confirm Action</h3>
+            </div>
+            <div class="modal-body" id="confirm-message" style="margin-bottom: var(--space-6); color: var(--color-text-muted);">
+                Are you sure you want to proceed?
+            </div>
+            <div style="display:flex; gap:var(--space-3);">
+                <button type="button" class="btn btn-secondary btn-block" id="confirm-btn-no">Cancel</button>
+                <button type="button" class="btn btn-danger btn-block" id="confirm-btn-yes">Yes, Proceed</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Scripts ───────────────────────────────────────────── -->
+    <script src="js/data.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/gemini.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/insights.js"></script>
+    <script src="js/achievements.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
